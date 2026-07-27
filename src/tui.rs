@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use crossterm::event::{
-    self, DisableMouseCapture, EnableMouseCapture, Event, MouseEvent, MouseEventKind,
+    self, DisableMouseCapture, EnableMouseCapture, Event, KeyEventKind, MouseEvent, MouseEventKind,
 };
 use crossterm::execute;
 use crossterm::terminal::{
@@ -135,7 +135,9 @@ fn run_loop(
 
         if event::poll(Duration::from_millis(24))? {
             match event::read()? {
-                Event::Key(key) => {
+                // Windows (ConPTY) delivers both Press and Release for every
+                // keystroke; without this guard each key is handled twice.
+                Event::Key(key) if key.kind == KeyEventKind::Press => {
                     if let Some(exit) = handle_key(state, key)? {
                         return Ok(exit);
                     }
